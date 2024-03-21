@@ -1,39 +1,68 @@
-Welcome to the sv_codes wiki!
+## Instruction Memory:
 
-**Other registers:**
+![image](https://github.com/muneeb-mbytes/computerArchitectureCourse/assets/109354926/0f42d357-07ae-449e-899e-b4eb76a552c2)
 
-![segmentation register drawing](https://github.com/Soujanyasalonkar/svv_codes/assets/109354926/4c4a13fb-1bdf-4326-a660-f2194eae10f9)
+**It has 2 inputs ** 
+32-bit Program Counter (PC)
+Reset
 
-The segment registers are 16-bit registers used to fully access the memory.
+**Output**
+32-bit instruction code
 
-**Segment memory model:**
+It also has a Byte addressable memory with 32 locations used to assign to the instruction code
 
-The aim of the segmented memory model is to divide the address space into separate smaller address spaces. Each address space can be specialized to store a specific type of information such as code or data.
+If reset = 1 => memory is initialized to a 32-bit value
+For each of the operation (like add, sub etc.) we have to set the opcode and function bits
 
-**Need for segmented memory:**
+**Setting 32-bit instruction: add t1, s0,s1 => 0x00940333 **
+            Memory [3] = 8'h00;
+            Memory [2] = 8'h94;
+            Memory [1] = 8'h03;
+            Memory [0] = 8'h33;
 
-**There are two reasons for using segmentation.**
-
-The first is historical. In the early days different parts of a program were physically saved at different locations. The code was saved on punch cards, and the memory data was stored in DRAM memories. Hence, it was necessary to partition the address space among the devices that stored all the information that a program required.
-
-This reason is not valid anymore. Nowadays, all the information a program requires is typically stored at the same place. However, we still need segmentation for security purposes. Hackers and viruses typically try to change the code of a program and insert their own code. Thus a normal program can exhibit malicious behavior and can corrupt data, or transfer sensitive data to third parties. To ensure added protection, the code region is saved in a code segment. Most systems do not allow normal store instructions to modify the code segment.
-
-**Purpose of segment registers:**
-
-The 6 segment registers store the most significant 16 bits of the starting location of the segment. The remaining bits were assumed to be all zeros. 
-
-* The CS register stores the upper 16 bits of the starting location of the code segment. 
-
-* Similarly, the DS register stores the upper 16 bits of the starting location for the data segment
-
-* The SS register stored the corresponding set of bits for the stack segment. 
-
-* The ES (extra segment), FS, and GS registers could be used to store information for additional user defined segments. 
+This Memory will hold the 32-bit instruction values of all the operation.
+If we decode the above initialization which is in hexadecimal format to binary we will get the corresponding field values 
+Memory [3] = 8'h00    = 8’b0000_0000
+Memory [2] = 8'h94    = 8’b1001_0100
+Memory [1] = 8'h03    = 8’b0000_0011
+Memory [0] = 8'h33    = 8’b0011_0011
 
 
-Therefore, segmentation was a technique which is brought into earlier versions of this architecture to address larger memory than what can be done with a 16-bit address register.
 
-So 16-bit register is limited to 64 k bytes but how do you access larger memory is with the help of a segment register. 
+**R-format:**
 
-In a segment register you set up a base and starting from that base you can access 64 register sorry 64 k bytes of memory. You want to address another area you can move your base and then address 64 k bytes there.
+![image](https://github.com/muneeb-mbytes/computerArchitectureCourse/assets/109354926/adfdd38a-b4a0-4107-8200-614d7135b0a1)
 
+![image](https://github.com/muneeb-mbytes/computerArchitectureCourse/assets/109354926/77e4d9b6-63c7-48ad-987e-6965482a62bc)
+
+![image](https://github.com/Soujanyasalonkar/svv_codes/assets/109354926/7f70a0d4-c891-4953-a394-5bf7621e0d05)
+
+It can read 2 registers and write to one register
+This register file has total 32 registers each of 32-bit size
+5-bits are used to specify the register numbers that needs to be read or written
+
+**Inputs:**
+5 bit read reg1
+5 bit read reg2
+5-bit write reg
+32-bit write data
+1 bit regwite
+1-bit clock
+1-bit reset
+
+**Output:**
+32 bit read data1
+32 bit read data2
+
+In addition, it has 32 memory location each of 32-bit wide
+
+**Register Read:**
+Register file always outputs the contents of the register corresponding to read register numbers specified. 
+Reading a register is not dependent on any other signals.
+
+**Register Write:**
+Register writes are controlled by a control signal RegWrite.  
+Additionally, the register file has a clock signal. 
+The write should happen if RegWrite signal is made 1 and if there is positive edge of clock.
+
+When reset is triggered reg memory is initialized with some value.
